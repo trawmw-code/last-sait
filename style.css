@@ -924,33 +924,35 @@ a:focus-visible, button:focus-visible, .polaroid-deck:focus-visible { outline: 2
 
 
 /* =========================================
-   БУРГЕР-МЕНЮ (до 900px): левая панель выезжает слева
+   BOOTSTRAP: совместимость с вашим дизайном
+   (Bootstrap подключён целиком, здесь возвращаем привычный вид)
    ========================================= */
-.burger, .nav-backdrop { display: none; }
+body { line-height: normal; }
+h1, h2, h3, h4, h5, h6 { margin: 0; font-weight: bold; line-height: normal; }
+p, ul, ol, figure { margin-bottom: 0; }
+figure { margin: 0; }
+a:hover { color: inherit; text-decoration: none; }
+.btn { --bs-btn-border-radius: 0; border-radius: 0; line-height: normal; }
+.btn-primary { --bs-btn-color: #fff; --bs-btn-bg: #cc0000; --bs-btn-border-color: transparent; --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #ff0000; --bs-btn-hover-border-color: transparent; --bs-btn-active-color: #fff; --bs-btn-active-bg: #ff0000; --bs-btn-active-border-color: transparent; --bs-btn-disabled-color: #fff; --bs-btn-disabled-bg: #cc0000; --bs-btn-disabled-border-color: transparent; --bs-btn-focus-shadow-rgb: 255,85,85; }
+.btn-outline { --bs-btn-color: #fff; --bs-btn-bg: transparent; --bs-btn-border-color: rgba(255,255,255,.4); --bs-btn-hover-color: #fff; --bs-btn-hover-bg: rgba(255,255,255,.05); --bs-btn-hover-border-color: #fff; --bs-btn-active-color: #fff; --bs-btn-active-bg: rgba(255,255,255,.08); --bs-btn-active-border-color: #fff; }
+
+/* =========================================
+   АДАПТИВНОЕ МЕНЮ (Bootstrap navbar + offcanvas), до 900px
+   ========================================= */
+.mobile-nav, .offcanvas { display: none; }
 @media (max-width: 900px) {
-    html.menu-open { overflow: hidden; }
-    .burger { position: fixed; top: calc(14px + env(safe-area-inset-top)); left: 14px; z-index: 300; width: 46px; height: 46px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border-radius: 50%; border: 1px solid rgba(255,0,0,.55); background: rgba(10,5,5,.78); backdrop-filter: blur(8px); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-    .burger span { display: block; width: 20px; height: 2px; border-radius: 2px; background: #fff; transition: transform .3s ease, opacity .2s ease; }
-    .menu-open .burger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-    .menu-open .burger span:nth-child(2) { opacity: 0; }
-    .menu-open .burger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-
-    .nav-backdrop { display: block; position: fixed; inset: 0; z-index: 150; background: rgba(0,0,0,.65); opacity: 0; pointer-events: none; transition: opacity .3s ease; }
-    .menu-open .nav-backdrop { opacity: 1; pointer-events: auto; }
-
-    /* панель: вместо нижней полосы — выезжающее меню */
-    .sidebar { top: 0; bottom: 0; left: 0; right: auto; width: min(82vw, 320px); height: 100dvh; padding: 0 0 0 58px; flex-direction: column; justify-content: center; z-index: 200; background: rgba(10,5,5,.97); border-top: 0; border-right: 1px solid #1d1d1d; transform: translateX(-100%); visibility: hidden; transition: transform .35s cubic-bezier(.2,.8,.2,1), visibility 0s linear .35s; }
-    .menu-open .sidebar { transform: none; visibility: visible; transition: transform .35s cubic-bezier(.2,.8,.2,1), visibility 0s; }
-    .side-nav { flex-direction: column; gap: 3.2vh; width: auto; padding-top: 0; }
-    .nav-item { flex: none; align-items: flex-start; padding: 4px 0; opacity: .5; }
-    .nav-num { font-size: 11px; margin-bottom: 2px; }
-    .nav-text { font-size: 20px; letter-spacing: 0; }
-
-    /* киноплёнка слева, как на компьютере */
-    .film-strip { left: 0; top: 0; width: 25px; height: 100%; border-right: 1px solid #1a1a1a; border-bottom: 0; }
-    .film-strip::before { left: 5px; top: 0; width: 15px; height: 100%; background-image: repeating-linear-gradient(to bottom, transparent, transparent 10px, #222 10px, #222 20px); }
-    .film-strip::after { left: -2px; top: var(--marker-y, 30vh); width: 4px; height: 24px; transition: top .25s ease-out; }
-
+    .sidebar { display: none; }
+    .mobile-nav { display: block; position: fixed; top: env(safe-area-inset-top); left: 0; z-index: 1030; padding: 0; }
+    .mobile-nav .navbar-toggler { width: 46px; height: 46px; margin: 14px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid rgba(255,0,0,.55); background: rgba(10,5,5,.78); backdrop-filter: blur(8px); }
+    .mobile-nav .navbar-toggler:focus { box-shadow: 0 0 0 3px rgba(255,85,85,.3); }
+    .offcanvas.mobile-menu { display: flex; width: min(82vw, 320px); background: #0a0505; border-right: 1px solid #1d1d1d; --bs-nav-link-color: #fff; --bs-nav-link-hover-color: #ff5555; }
+    .mobile-menu .offcanvas-title { font-size: 12px; letter-spacing: 4px; text-transform: uppercase; color: var(--gray); }
+    .mobile-menu .offcanvas-body { display: flex; align-items: center; }
+    .mobile-menu .nav { width: 100%; gap: 2vh; }
+    .mobile-menu .nav-link { display: flex; flex-direction: column; padding: 6px 0; font-size: 22px; font-weight: 600; opacity: .55; transition: opacity .3s, color .3s; }
+    .mobile-menu .nav-link small { font-size: 11px; letter-spacing: 1px; color: var(--gray); font-weight: 400; }
+    .mobile-menu .nav-link.active { opacity: 1; color: var(--red); text-shadow: 0 0 10px rgba(255,0,0,.4); }
+    .mobile-menu .nav-link.active small { color: var(--red); }
     .contacts-section { padding-bottom: 40px; }
 }
 
@@ -963,16 +965,16 @@ a:focus-visible, button:focus-visible, .polaroid-deck:focus-visible { outline: 2
 .fb-form__lead { margin-top: -8px; font-size: 14px; line-height: 1.6; color: #aaa; }
 .fb-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .fb-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.fb-field > span { font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: #aaa; }
-.fb-field input[type=text], .fb-field input[type=email], .fb-field textarea { width: 100%; padding: 14px 16px; font: inherit; font-size: 16px; color: #fff; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.18); border-radius: 10px; outline: none; resize: vertical; transition: border-color .25s, box-shadow .25s; }
+.fb-field > .form-label { margin: 0; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: #aaa; }
+.fb-field input[type=text], .fb-field input[type=email], .fb-field textarea, .fb-field select { width: 100%; padding: 14px 16px; font: inherit; font-size: 16px; color: #fff; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.18); border-radius: 10px; outline: none; resize: vertical; transition: border-color .25s, box-shadow .25s; }
 .fb-field input::placeholder, .fb-field textarea::placeholder { color: #666; }
-.fb-field input:focus, .fb-field textarea:focus { border-color: #ff5555; box-shadow: 0 0 0 3px rgba(255,85,85,.2); }
+.fb-field input:focus, .fb-field textarea:focus, .fb-field select:focus { border-color: #ff5555; box-shadow: 0 0 0 3px rgba(255,85,85,.2); }
 .fb-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .fb-form .btn { justify-self: start; }
 .fb-form .btn[disabled] { opacity: .6; cursor: wait; }
-.fb-status { min-height: 1.5em; font-size: 14px; line-height: 1.5; color: #aaa; }
-.fb-status.is-ok { color: #7bd88f; }
-.fb-status.is-error { color: #ff7777; }
+.fb-status.alert { margin: 0; padding: 12px 16px; font-size: 14px; line-height: 1.5; }
+.fb-count { margin: 0; text-align: right; font-size: 12px; color: #777; }
+.invalid-feedback { color: #ff7777; }
 
 /* звёзды: порядок в HTML 5→1, поэтому «~» подсвечивает всё до выбранной */
 .star-input { display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; gap: 4px; }
@@ -994,3 +996,10 @@ a:focus-visible, button:focus-visible, .polaroid-deck:focus-visible { outline: 2
     .fb-form .btn { justify-self: stretch; width: 100%; }
     .review-picks { max-height: none; overflow-y: hidden; }
 }
+
+/* окно отзыва, уведомление, кнопка «наверх» */
+.modal-content { background: #140a0a; border: 1px solid rgba(255,255,255,.12); border-radius: 20px; }
+.modal-header { border-bottom-color: rgba(255,255,255,.1); }
+.modal .fb-form { max-width: none; margin: 0; padding: 0; background: none; border: 0; backdrop-filter: none; }
+.toast { background: #1b0d0d; border-left: 3px solid var(--red) !important; color: #fff; }
+.back-top.btn { position: fixed; right: 18px; bottom: 18px; z-index: 90; display: none; width: 48px; height: 48px; padding: 0; border-radius: 50%; font-size: 20px; box-shadow: 0 6px 20px rgba(0,0,0,.5); }

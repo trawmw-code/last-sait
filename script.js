@@ -4,6 +4,11 @@ const WORK_VIDEOS = ['', '', '', '', '', ''];  // ссылки на ролики
 const FORMINIT_ID = 'w1j3xgirutk';      // ID формы из Forminit (Идентификатор формы)
 /* Одобренные отзывы, которые видят ВСЕ посетители. Новые отзывы приходят в Forminit,
    проверьте их и скопируйте сюда по образцу: */
+/* --- Общая база отзывов (Supabase, бесплатно). Инструкция — в файле supabase-setup.sql.
+   Пока поля пустые, отзыв сохраняется только в браузере того, кто его написал. --- */
+const SUPABASE_URL = 'https://kedbjxacivsbetkqkzxn.supabase.co';               // например https://abcdxyz.supabase.co
+const SUPABASE_KEY = 'sb_publishable_cRzgUnumv8J6eP9E65cHHQ_gkojdLAo';               // публичный ключ «anon public»
+const AUTO_PUBLISH = false;            // true — отзыв сразу виден всем; false — после вашего одобрения
 const APPROVED_REVIEWS = [
     // { name: 'Иван', project: 'Love Story, 2025', stars: 5, text: 'Текст отзыва' },
 ];
@@ -31,22 +36,32 @@ $('#year').textContent = new Date().getFullYear();
 
 /* ===== Меню и ползунок на плёнке ===== */
 const links = $$('.nav-item'), strip = $('.film-strip');
-const setNav = id => links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+const mlinks = $$('#navOffcanvas .nav-link');
+const setNav = id => [...links, ...mlinks].forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
 const navIO = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && setNav(e.target.id)), { rootMargin: '-45% 0px -45% 0px' });
 links.forEach(a => { const s = $(a.getAttribute('href')); if (s) navIO.observe(s); });
 
-/* ===== Бургер-меню (мобильная версия) ===== */
-const burger = $('#burger'), root = document.documentElement;
-const setMenu = open => {
-    root.classList.toggle('menu-open', open);
-    burger.setAttribute('aria-expanded', open);
-    burger.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
-};
-burger.addEventListener('click', () => setMenu(!root.classList.contains('menu-open')));
-$('#navBackdrop').addEventListener('click', () => setMenu(false));
-links.forEach(a => a.addEventListener('click', () => setMenu(false)));
-addEventListener('keydown', e => e.key === 'Escape' && setMenu(false));
-matchMedia('(max-width: 900px)').addEventListener('change', e => !e.matches && setMenu(false));
+/* ===== Адаптивное меню: Bootstrap offcanvas + jQuery ===== */
+const J = window.jQuery, BS = window.bootstrap;
+if (J && BS) {
+    const $menu = J('#navOffcanvas');
+    /* по клику закрываем меню и после закрытия плавно прокручиваем к разделу */
+    $menu.on('click', 'a.nav-link', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        $menu.one('hidden.bs.offcanvas', () => target && target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }));
+        BS.Offcanvas.getOrCreateInstance($menu[0]).hide();
+    });
+    matchMedia('(max-width: 900px)').addEventListener('change', e => { if (!e.matches) BS.Offcanvas.getOrCreateInstance($menu[0]).hide(); });
+
+    /* кнопка «наверх»: плавно появляется и исчезает */
+    const $top = J('#backTop');
+    J(window).on('scroll', () => J(window).scrollTop() > 600 ? $top.fadeIn(200) : $top.fadeOut(200));
+    $top.on('click', () => {
+        const $html = J('html').css('scroll-behavior', 'auto');
+        J('html, body').stop().animate({ scrollTop: 0 }, 600, () => $html.css('scroll-behavior', ''));
+    });
+}
 
 /* ===== Плёнка-переход между 1 и 2 страницей ===== */
 const reel = $('#filmReel'), band = $('#filmTransition');
@@ -138,7 +153,7 @@ onScroll();
 /* ===== Страница 5: отзывы ===== */
 const reviews = (() => {
     const wrapEl = $('.review-card-wrap'), picks = $('#reviewPicks'), stage = $('#reviewsStage');
-    const KEY = 'myReviews';
+    const KEY = 'myReviews', useDb = !!(SUPABASE_URL && SUPABASE_KEY);
     const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
     const loadMine = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
     const saveMine = a => { try { localStorage.setItem(KEY, JSON.stringify(a.slice(-5))); } catch { } };
@@ -161,55 +176,80 @@ const reviews = (() => {
     $('#reviewNext').onclick = () => show(cur + 1); $('#reviewPrev').onclick = () => show(cur - 1);
     stage.addEventListener('mouseenter', () => { hover = true; show(cur); }); stage.addEventListener('mouseleave', () => { hover = false; show(cur); });
     inView(stage, v => { seen = v; show(cur); }, .4);
-    /* новый отзыв сразу появляется в карусели (у отправившего); у всех остальных — после одобрения */
-    return { add(r) { saveMine([...loadMine(), r]); wrapEl.append(make({ ...r, mine: true })); rebuild(); show(n - 1); } };
+
+    const dbHeaders = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
+    /* общая база: подгружаем одобренные отзывы, они видны всем посетителям и не пропадают после обновления */
+    if (useDb && window.jQuery) {
+        window.jQuery.ajax({ url: SUPABASE_URL + '/rest/v1/reviews', headers: dbHeaders, dataType: 'json',
+            data: { select: 'name,project,stars,text', approved: 'eq.true', order: 'created_at.asc', limit: 50 } })
+            .done(rows => {
+                if (!Array.isArray(rows)) return;
+                const have = new Set(rows.map(r => r.text));
+                saveMine(loadMine().filter(m => !have.has(m.text)));          // свои «на проверке», уже одобренные, убираем
+                $$('.review--mine').filter(el => have.has($('.review__text', el).textContent)).forEach(el => el.remove());
+                rows.forEach(r => wrapEl.append(make(r)));
+                rebuild(); show(Math.min(cur, n - 1));
+            });
+    }
+    return {
+        useDb,
+        /* сохранить отзыв в общую базу (если она подключена) */
+        save: r => window.jQuery.ajax({ method: 'POST', url: SUPABASE_URL + '/rest/v1/reviews', contentType: 'application/json',
+            headers: { ...dbHeaders, Prefer: 'return=minimal' }, data: JSON.stringify({ ...r, approved: AUTO_PUBLISH }) }),
+        /* показать отзыв в карусели сразу */
+        add(r) {
+            if (useDb && AUTO_PUBLISH) wrapEl.append(make(r));                // виден всем, лежит в базе
+            else { saveMine([...loadMine(), r]); wrapEl.append(make({ ...r, mine: true })); }   // «на проверке»
+            rebuild(); show(n - 1);
+        }
+    };
 })();
 
-/* ===== Формы: отправка в Forminit ===== */
-(() => {
+/* ===== Формы (jQuery + Bootstrap): отправка в Forminit ===== */
+if (J && BS) (() => {
     const ENDPOINT = 'https://forminit.com/f/' + FORMINIT_ID;
-    async function send(fd) {
-        let res;
-        try { res = await fetch(ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body: fd }); }
-        catch { throw new Error('Нет соединения. Проверьте интернет и попробуйте ещё раз.'); }
-        let data = {}; try { data = await res.json(); } catch { }
-        if (!res.ok || data.error) throw new Error('Не удалось отправить. Попробуйте позже или напишите в Telegram.');
-        return data;
-    }
-    function bind(form, build, done) {
-        const btn = $('button[type=submit]', form), status = $('.fb-status', form);
-        const say = (t, cls = '') => { status.textContent = t; status.className = 'fb-status ' + cls; };
+    const toast = BS.Toast.getOrCreateInstance(J('#appToast')[0], { delay: 6000 });
+    const notify = text => { J('#appToast .toast-body').text(text); toast.show(); };
+    /* Forminit: POST с данными формы (ajax из jQuery) */
+    const sendForminit = fd => J.ajax({ method: 'POST', url: ENDPOINT, data: fd, processData: false, contentType: false, headers: { Accept: 'application/json' }, dataType: 'text' });
+    const attempt = x => { const d = J.Deferred(); x.then(() => d.resolve(true), () => d.resolve(false)); return d.promise(); };
+
+    const bind = ($form, build, extra, done) => {
+        const $btn = $form.find('[type=submit]'), $spin = $btn.find('.spinner-border'), $label = $btn.find('.btn-label'), text0 = $label.text(), $st = $form.find('.fb-status');
+        const say = (msg, kind) => $st.removeClass('d-none alert-success alert-danger alert-info').addClass('alert-' + kind).text(msg).hide().slideDown(200);
+        const busy = on => { $btn.prop('disabled', on); $spin.toggleClass('d-none', !on); $label.text(on ? 'Отправляем…' : text0); };
         let last = 0;
-        form.addEventListener('submit', async e => {
+        /* счётчик символов в поле сообщения */
+        $form.find('textarea').on('input', function () { J(this).closest('.fb-field').find('.fb-count span').text(this.value.length); }).trigger('input');
+        $form.on('submit', function (e) {
             e.preventDefault();
-            if (form.elements.website.value) return;                    // скрытое поле-ловушка для ботов
-            if (Date.now() - last < 30000) return say('Подождите немного перед повторной отправкой.', 'is-error');
-            const v = Object.fromEntries(new FormData(form));
-            btn.disabled = true; say('Отправляем…');
-            try { await send(build(v)); last = Date.now(); form.reset(); done(v, say); }
-            catch (err) { say(err.message, 'is-error'); }
-            btn.disabled = false;
+            if ($form.find('[name=website]').val()) return;                        // ловушка для ботов
+            $form.addClass('was-validated');                                        // подсветка полей Bootstrap
+            if (!this.checkValidity()) return say('Проверьте поля, отмеченные красным.', 'danger');
+            if (Date.now() - last < 30000) return say('Подождите немного перед повторной отправкой.', 'info');
+            const v = Object.fromEntries($form.serializeArray().map(o => [o.name, o.value.trim()]));
+            busy(true); $st.addClass('d-none');
+            J.when(attempt(sendForminit(build(v))), ...(extra ? [attempt(extra(v))] : [])).done((...res) => {
+                busy(false);
+                if (!res.some(Boolean)) return say('Не удалось отправить. Попробуйте позже или напишите в Telegram.', 'danger');
+                last = Date.now(); this.reset(); $form.removeClass('was-validated').find('textarea').trigger('input'); $st.addClass('d-none');
+                done(v);
+            });
         });
-    }
-    const field = (fd, k, v) => { v = (v || '').trim(); if (v) fd.append(k, v); return fd; };
+    };
+    const fd = (v, map) => { const f = new FormData(); Object.entries(map).forEach(([k, name]) => v[k] && f.append(name, v[k])); return f; };
 
-    bind($('#contactForm'), v => {
-        const fd = new FormData();
-        field(fd, 'fi-sender-fullName', v.name); field(fd, 'fi-sender-email', v.email);
-        field(fd, 'fi-text-message', v.message); fd.append('fi-text-type', 'Обратная связь');
-        return fd;
-    }, (v, say) => say('Спасибо! Сообщение отправлено, я скоро отвечу.', 'is-ok'));
+    bind(J('#contactForm'), v => { const f = fd(v, { name: 'fi-sender-fullName', email: 'fi-sender-email', message: 'fi-text-message', shoot: 'fi-text-shoot' }); f.append('fi-text-type', 'Обратная связь'); return f; },
+        null, () => notify('Спасибо! Сообщение отправлено, я скоро отвечу.'));
 
-    bind($('#reviewForm'), v => {
-        const fd = new FormData();
-        field(fd, 'fi-sender-fullName', v.name); field(fd, 'fi-text-message', v.text);
-        field(fd, 'fi-text-project', v.project); field(fd, 'fi-text-rating', v.stars);
-        fd.append('fi-text-type', 'Отзыв');
-        return fd;
-    }, (v, say) => {
-        reviews.add({ name: v.name.trim(), project: v.project.trim(), stars: +v.stars, text: v.text.trim() });
-        say('Спасибо за отзыв! Он отправлен Марине и уже виден вам в карусели выше. Всем остальным он появится после проверки.', 'is-ok');
-    });
+    bind(J('#reviewForm'), v => { const f = fd(v, { name: 'fi-sender-fullName', text: 'fi-text-message', project: 'fi-text-project', stars: 'fi-text-rating' }); f.append('fi-text-type', 'Отзыв'); return f; },
+        v => reviews.useDb ? reviews.save({ name: v.name, project: v.project, stars: +v.stars, text: v.text }) : J.Deferred().resolve().promise(),
+        v => {
+            reviews.add({ name: v.name, project: v.project, stars: +v.stars, text: v.text });
+            BS.Modal.getOrCreateInstance(J('#reviewModal')[0]).hide();
+            document.getElementById('reviews').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+            notify(reviews.useDb && AUTO_PUBLISH ? 'Спасибо! Ваш отзыв опубликован.' : 'Спасибо за отзыв! Он отправлен Марине и появится у всех после проверки.');
+        });
 })();
 
 /* ===== Страница 6: титры появляются по очереди ===== */
