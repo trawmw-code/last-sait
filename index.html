@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Марина Тарасевич | Видеограф</title>
+    
+    <!-- ШРИФТЫ -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Montserrat:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Playfair+Display:ital@0;1&display=swap" rel="stylesheet">
+    
+    <!-- СТИЛИ (ВНЕДРЕНЫ ПРЯМО СЮДА) -->
+    <style>
+        /* --- БАЗА --- */
+        :root {
+            --red: #ff0000;
+            --bg: #0a0505;
+            --text: #ffffff;
+            --gray: #888888;
+            --paper: #f6f1e7;
+            --ink: #2a2422;
+            --hand: "Caveat", cursive;
+            --left-indent: 120px; 
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body { 
+            /* ВОТ ТУТ ФОН: ГРАДИЕНТ */
+            background-color: var(--bg); 
+            background-image: radial-gradient(circle at 20% 50%, #3a0000 0%, #0a0505 70%); 
+            color: var(--text); 
+            font-family: 'Montserrat', sans-serif; 
+            overflow-x: hidden; 
+        }
+        a { text-decoration: none; color: inherit; }
+        .page-section { width: 100%; position: relative; }
+
+        /* --- ЛЕВАЯ ПАНЕЛЬ --- */
+        .sidebar { position: fixed; top: 0; left: 0; width: 100px; height: 100vh; z-index: 100; display: flex; flex-direction: column; justify-content: center; padding-left: 35px; background: linear-gradient(90deg, rgba(10,5,5,0.9) 0%, rgba(10,5,5,0) 100%); }
+        .film-strip { position: absolute; left: 0; top: 0; width: 25px; height: 100%; background-color: #050505; border-right: 1px solid #1a1a1a; }
+        .film-strip::before { content: ""; position: absolute; left: 5px; top: 0; width: 15px; height: 100%; background-image: repeating-linear-gradient(to bottom, transparent, transparent 10px, #222 10px, #222 20px); }
+        .film-strip::after { content: ""; position: absolute; left: -2px; top: 30vh; width: 4px; height: 24px; background-color: var(--red); box-shadow: 0 0 12px var(--red); border-radius: 2px; }
+        .side-nav { display: flex; flex-direction: column; gap: 2vh; position: relative; z-index: 2; }
+        .nav-item { display: flex; flex-direction: column; transition: all 0.3s ease; opacity: 0.4; }
+        .nav-item:hover, .nav-item.active { opacity: 1; }
+        .nav-num { font-size: 10px; color: var(--gray); margin-bottom: 2px; letter-spacing: 1px; }
+        .nav-text { font-size: clamp(12px, 1.2vw, 14px); font-weight: 600; transition: color 0.3s; }
+        .nav-item.active .nav-text { color: var(--red); text-shadow: 0 0 10px rgba(255,0,0,0.4); }
+        .nav-item.active .nav-num { color: var(--red); }
+        .scroll-indicator { position: absolute; bottom: 10vh; left: 50px; display: flex; flex-direction: column; align-items: center; gap: 15px; }
+        .scroll-text { writing-mode: vertical-rl; font-size: 9px; letter-spacing: 3px; color: var(--gray); transform: rotate(180deg); }
+        .scroll-line { width: 1px; height: 50px; background: rgba(255,255,255,0.1); position: relative; }
+        .scroll-line::after { content: ''; position: absolute; top: 0; left: -1.5px; width: 4px; height: 15px; border-radius: 2px; background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+        /* --- ШАПКА --- */
+        .top-header { position: absolute; top: 0; left: 0; right: 0; padding: 4vh 5vw 0 var(--left-indent); display: flex; justify-content: space-between; z-index: 50; }
+        .logo { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+        .logo-icon { width: 32px; height: 32px; border: 1px solid var(--red); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--red); margin-bottom: 8px; background: rgba(255,0,0,0.05); }
+        .logo-text { display: flex; flex-direction: column; font-size: 11px; letter-spacing: 5px; font-weight: 700; line-height: 1.4; }
+        .logo-sub { font-size: 9px; color: var(--gray); letter-spacing: 3px; margin-top: 8px; }
+
+        /* --- ГЛАВНАЯ --- */
+        .hero-section { display: grid; grid-template-columns: 1fr 1fr; align-items: center; height: 100vh; padding-left: var(--left-indent); padding-right: 5vw; padding-top: 12vh; padding-bottom: 8vh; }
+        .hero-visual { position: relative; display: flex; justify-content: center; align-items: center; height: 100%; }
+        .polaroid-frame { position: relative; width: 100%; max-width: 480px; max-height: 70vh; aspect-ratio: 4 / 5; background: #ffffff; padding: 15px; box-shadow: 0 30px 60px rgba(0,0,0,0.8), 0 0 40px rgba(255,255,255,0.1); transform: rotate(-3deg); border: 1px solid rgba(255,255,255,0.5); transition: transform 0.4s ease; }
+        .polaroid-frame:hover { transform: rotate(0deg) scale(1.02); }
+        .polaroid-frame img { width: 100%; height: 100%; object-fit: cover; filter: contrast(1.1) saturate(1.1); }
+        .photo-timecode { position: absolute; bottom: 30px; right: -25px; background: #050505; padding: 8px 15px; font-size: 13px; display: flex; align-items: center; gap: 10px; border: 1px solid #333; border-radius: 4px; font-family: monospace; }
+        .red-dot { width: 8px; height: 8px; background: var(--red); border-radius: 50%; box-shadow: 0 0 8px var(--red); animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+        .hero-content { padding-left: 5vw; display: flex; flex-direction: column; justify-content: center; height: 100%; }
+        .hero-label { font-size: 12px; letter-spacing: 2px; color: var(--red); margin-bottom: 2vh; display: flex; align-items: center; gap: 15px; font-weight: 600; }
+        .hero-label span { color: var(--gray); }
+        .hero-content h1 { font-family: 'Playfair Display', serif; font-size: clamp(36px, 4.5vw, 72px); line-height: 1.1; margin-bottom: 2vh; font-weight: 400; }
+        .name-italic { color: var(--red); font-style: italic; }
+        .hero-content h2 { font-size: clamp(16px, 1.8vw, 24px); font-weight: 500; margin-bottom: 3vh; letter-spacing: 1px; }
+        .hero-description { font-size: clamp(12px, 1vw, 15px); line-height: 1.7; color: #aaaaaa; margin-bottom: 5vh; }
+        .hero-actions { display: flex; gap: 15px; align-items: center; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; height: 56px; padding: 0 32px; font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 700; gap: 12px; cursor: pointer; border: none; outline: none; transition: background-color 0.3s ease, border-color 0.3s ease; }
+        .btn-primary { background-color: #cc0000; color: #ffffff; }
+        .btn-primary:hover { background-color: #ff0000; }
+        .btn-outline { background-color: transparent; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.4); }
+        .btn-outline:hover { border-color: #ffffff; background-color: rgba(255, 255, 255, 0.05); }
+        .play-icon { font-size: 10px; }
+
+        /* --- ДОСТИЖЕНИЯ --- */
+        .achievements-section { background: radial-gradient(circle at 50% 100%, #830000 0, transparent 60%), #000; padding: 120px 5vw 100px var(--left-indent); display: flex; flex-direction: column; justify-content: center; min-height: 100vh; }
+        .achievements-container { max-width: 1200px; width: 100%; margin: 0 auto; }
+        .achievements-header { text-align: center; margin-bottom: 60px; }
+        .achievements-title { font-family: 'Playfair Display', serif; font-size: clamp(32px, 5vw, 64px); color: #ffffff; }
+        .achievements-title span { color: #ff5555; font-style: italic; }
+        .achievements-subtitle { margin-top: 15px; color: #aaaaaa; font-size: 16px; letter-spacing: 2px; text-transform: uppercase; }
+        .folders-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 40px; perspective: 1000px; }
+        .folder { position: relative; background-color: #bc0202; border-radius: 0 12px 12px 12px; padding: 40px 30px 30px; box-shadow: 0 15px 30px rgba(0, 0, 0, 0.8); transition: transform 0.3s ease, background-color 0.3s; }
+        .folder::before { content: ""; position: absolute; top: -25px; left: 0; width: 120px; height: 25px; background-color: #bc0202; border-radius: 12px 12px 0 0; }
+        .folder__tab { position: absolute; top: -25px; left: 20px; background-color: #ffffff; color: #bc0202; font-weight: bold; font-size: 18px; padding: 2px 15px; border-radius: 4px; transform: rotate(-5deg); z-index: 2; }
+        .folder__title { color: #ffffff; font-size: 20px; font-weight: 900; text-transform: uppercase; margin-bottom: 15px; border-bottom: 2px solid rgba(255, 255, 255, 0.3); padding-bottom: 10px; }
+        .folder__text { color: #ffcccc; font-size: 15px; line-height: 1.6; }
+        .folder:hover { background-color: #ff0000; transform: translateY(-10px); }
+
+        /* --- ТЕХНОЛОГИИ (ВИДЕО) --- */
+        .skills-section { display: flex; align-items: center; justify-content: center; padding: 120px 5% 100px var(--left-indent); position: relative; overflow: hidden; min-height: 100vh; }
+        .skills-bg-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; pointer-events: none; }
+        .skills-bg-overlay { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.85) 100%); z-index: 1; pointer-events: none; }
+        .skills-container { width: 100%; max-width: 1200px; margin: 0 auto; position: relative; z-index: 2; }
+        .skills-header { text-align: center; margin-bottom: 50px; }
+        .skills-label { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.15em; opacity: 0.75; margin-bottom: 10px; }
+        .skills-title { font-family: 'Playfair Display', serif; font-weight: normal; font-size: clamp(2.2rem, 5vw, 3.8rem); line-height: 1.15; margin-bottom: 14px; }
+        .skills-word--accent { font-style: italic; color: #ff5555; }
+        .skills-subtitle { font-size: 1.05rem; opacity: 0.85; }
+        .polaroid-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+        .polaroid-deck-wrap { display: flex; justify-content: center; padding: 34px 10px 14px; }
+        .polaroid-deck { position: relative; width: min(100%, 380px); aspect-ratio: 4 / 5; perspective: 1200px; outline: none; }
+        .skill-polaroid { position: absolute; inset: 0; background: linear-gradient(160deg, #fffdf8 0%, var(--paper) 100%); padding: 15px 15px 70px; box-shadow: 0 25px 50px rgba(0, 0, 0, 0.55); transform: translate(var(--x, 0), var(--y, 0)) rotate(var(--rot, 0deg)) scale(var(--s, 1)) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg)); transition: transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.45s ease; will-change: transform, opacity; cursor: default; user-select: none; }
+        .skill-polaroid.is-active { cursor: pointer; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6); }
+        .skill-polaroid.no-transition { transition: none !important; }
+        .skill-polaroid.is-hidden { opacity: 0 !important; }
+        .skill-polaroid.is-leaving-right { transform: translate(60%, -85%) rotate(30deg) scale(1.08) !important; opacity: 0 !important; }
+        .skill-polaroid.is-leaving-left { transform: translate(-60%, -85%) rotate(-30deg) scale(1.08) !important; opacity: 0 !important; }
+        .skill-polaroid__tape { position: absolute; top: -14px; left: 50%; width: 120px; height: 30px; transform: translateX(-50%) rotate(-3deg); border-left: 1px dashed rgba(255, 255, 255, 0.5); border-right: 1px dashed rgba(255, 255, 255, 0.5); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); pointer-events: none; }
+        .skill-polaroid__frame { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background-color: #111111; }
+        .skill-polaroid__frame img { display: block; width: 100%; height: 100%; object-fit: cover; filter: contrast(1.05) saturate(0.95); transition: transform 0.8s ease; }
+        .skill-polaroid.is-active:hover .skill-polaroid__frame img { transform: scale(1.05); }
+        .skill-polaroid__index { position: absolute; top: 26px; left: 28px; padding: 5px 8px; border-radius: 3px; background: rgba(0, 0, 0, 0.5); color: #ffffff; font-size: 11px; font-weight: bold; letter-spacing: 2px; backdrop-filter: blur(4px); }
+        .skill-polaroid__caption { position: absolute; left: 16px; right: 16px; bottom: 14px; text-align: center; font-family: var(--hand); font-size: 32px; font-weight: 700; line-height: 1.1; color: var(--ink); }
+        .skill-detail { position: relative; padding: 32px; border-radius: 20px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); }
+        .skill-detail__meta { display: flex; align-items: baseline; gap: 6px; color: #ff5555; font-weight: bold; letter-spacing: 2px; }
+        .skill-detail__num { font-size: 32px; line-height: 1; }
+        .skill-detail__count { font-size: 14px; opacity: 0.65; }
+        .skill-detail__title { margin: 12px 0 14px; font-family: 'Playfair Display', serif; font-weight: normal; font-size: clamp(24px, 3vw, 34px); line-height: 1.15; }
+        .skill-detail__text { font-size: 16px; line-height: 1.65; color: #e9e3df; }
+        .skill-detail__tags { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 18px 0 0; padding: 0; }
+        .skill-detail__tags li { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(0, 0, 0, 0.25); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; }
+        .skill-detail__controls { display: flex; align-items: center; gap: 12px; margin-top: 26px; }
+        .polaroid-btn { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.4); background: rgba(0, 0, 0, 0.3); color: #ffffff; font-size: 18px; line-height: 1; cursor: pointer; transition: all 0.25s ease; }
+        .polaroid-btn svg { width: 18px; height: 18px; fill: currentColor; }
+        .polaroid-btn:hover { background-color: #ff5555; border-color: #ff5555; }
+        .polaroid-btn--play { width: 56px; height: 56px; background-color: #ff5555; border-color: #ff5555; }
+        .polaroid-btn--play:hover { background-color: #ff7070; }
+        .polaroid-progress { height: 3px; margin-top: 22px; border-radius: 999px; background: rgba(255, 255, 255, 0.15); overflow: hidden; }
+        .polaroid-progress span { display: block; width: 0; height: 100%; border-radius: inherit; background: #ff5555; }
+        .polaroid-progress span.is-running { animation: progressFill 4500ms linear forwards; }
+        @keyframes progressFill { from { width: 0; } to { width: 100%; } }
+        .skills-strip { display: flex; justify-content: center; flex-wrap: wrap; gap: clamp(10px, 2vw, 22px); margin-top: clamp(36px, 5vw, 60px); }
+        .skill-thumb { position: relative; width: 112px; padding: 8px 8px 30px; border: 0; background: var(--paper); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45); transform: rotate(var(--r, 0deg)); cursor: pointer; transition: all 0.35s ease; }
+        .skill-thumb img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; filter: saturate(0.75) contrast(1.05); transition: filter 0.3s ease; }
+        .skill-thumb span { position: absolute; left: 0; right: 0; bottom: 6px; padding: 0 6px; text-align: center; font-family: var(--hand); font-size: 16px; font-weight: 700; line-height: 1; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .skill-thumb:hover { transform: rotate(0deg) translateY(-8px); box-shadow: 0 18px 32px rgba(0, 0, 0, 0.5); }
+        .skill-thumb.is-current { transform: rotate(0deg) translateY(-10px) scale(1.06); box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55), 0 0 0 2px #ff5555; }
+        .skill-thumb.is-current img { filter: none; }
+
+        /* --- БЕГУЩАЯ СТРОКА И ЗАГЛУШКИ --- */
+        .placeholder-section { height: 100vh; display: flex; align-items: center; justify-content: center; padding-left: var(--left-indent); border-bottom: 1px solid #222; }
+        .placeholder-section h2 { font-size: 50px; font-family: 'Playfair Display', serif; color: var(--red); }
+        .marquee { position: fixed; bottom: 0; left: 0; width: 100%; background: #080505; border-top: 1px solid #222; padding: 2vh 0; overflow: hidden; z-index: 90; }
+        .marquee-track { display: flex; white-space: nowrap; animation: marquee 25s linear infinite; font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(14px, 1.5vw, 18px); letter-spacing: 2px; }
+        .marquee-track span { padding-right: 50px; color: #dddddd; }
+        .marquee-track span::after { content: '✦'; color: var(--red); margin-left: 50px; font-style: normal; }
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    </style>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- БУРГЕР-МЕНЮ (виден только на телефоне/планшете) -->
+    <button type="button" class="burger" id="burger" aria-label="Открыть меню" aria-expanded="false" aria-controls="siteNav"><span></span><span></span><span></span></button>
+    <div class="nav-backdrop" id="navBackdrop"></div>
+
+    <aside class="sidebar" id="siteNav">
+        <div class="film-strip"></div>
+        <nav class="side-nav">
+            <a href="#home" class="nav-item active"><span class="nav-num">01</span><span class="nav-text">Главная</span></a>
+            <a href="#achievements" class="nav-item"><span class="nav-num">02</span><span class="nav-text">Достижения</span></a>
+            <a href="#skills" class="nav-item"><span class="nav-num">03</span><span class="nav-text">Технологии</span></a>
+            <a href="#works" class="nav-item"><span class="nav-num">04</span><span class="nav-text">Работы</span></a>
+            <a href="#reviews" class="nav-item"><span class="nav-num">05</span><span class="nav-text">Отзывы</span></a>
+            <a href="#contacts" class="nav-item"><span class="nav-num">06</span><span class="nav-text">Контакты</span></a>
+        </nav>
+        <div class="scroll-indicator">
+            <span class="scroll-text">СКРОЛЛ</span>
+            <div class="scroll-line"></div>
+        </div>
+    </aside>
+
+    <header class="top-header">
+        <div></div>
+        <div class="logo">
+            <div class="logo-icon">▶</div>
+            <div class="logo-text"><span>М А Р И Н А</span><span>ТАРАСЕВИЧ</span></div>
+            <div class="logo-sub">ВИДЕОГРАФ</div>
+        </div>
+    </header>
+
+    <!-- СТРАНИЦА 1 -->
+    <main class="page-section hero-section" id="home">
+        <div class="hero-visual">
+            <div class="polaroid-frame">
+                <img src="me.jpg" alt="Марина Тарасевич">
+                <div class="photo-timecode"><div class="red-dot"></div> 00:00:12</div>
+            </div>
+        </div>
+        <div class="hero-content">
+            <p class="hero-label"><span>—</span> СЪЕМКА С ЧУВСТВОМ</p>
+            <h1><span class="name-italic">Марина Тарасевич</span><br>ваш видеограф</h1>
+            <h2>Сохраняю ваши моменты в движении</h2>
+            <p class="hero-description">Запечатлею самые важные и яркие моменты вашей жизни:<br>искренние эмоции, особенные встречи и истории, которые<br>захочется пересматривать снова и снова.</p>
+            <div class="hero-actions">
+                <a href="#" class="btn btn-primary">Обсудить съёмку <span>→</span></a>
+                <a href="#" class="btn btn-outline"><span class="play-icon">▶</span> Смотреть рилс</a>
+            </div>
+        </div>
+    </main>
+
+        <!-- ПЕРЕХОД 1 → 2: плёнка с вашими кадрами -->
+    <div class="film-transition" id="filmTransition" aria-hidden="true">
+        <div class="film-reel" id="filmReel"></div>
+    </div>
+
+    <!-- СТРАНИЦА 2 -->
+    <section class="page-section achievements-section" id="achievements">
+        <!-- ВОЛНА -->
+        <div class="wave-divider" style="position: absolute; top: -1px; left: 0; width: 100%; overflow: hidden; line-height: 0;">
+            <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none" style="display: block; width: calc(100% + 1.3px); height: 80px; transform: rotate(180deg);">
+                <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" fill="#000"></path>
+            </svg>
+        </div>
+        <div class="achievements-container">
+            <header class="achievements-header">
+                <h1 class="achievements-title">Мои <span>достижения</span></h1>
+                <p class="achievements-subtitle">Немного о том, что стоит за кадром</p>
+            </header>
+            <div class="folders-grid">
+                <div class="folder"><div class="folder__tab">01</div><div class="folder__content"><h3 class="folder__title">Опыт работы</h3><p class="folder__text">Более 5 лет в видеосъемке. Сотни отснятых часов и десятки счастливых клиентов.</p></div></div>
+                <div class="folder"><div class="folder__tab">02</div><div class="folder__content"><h3 class="folder__title">Образование</h3><p class="folder__text">Профессиональные курсы по видеомонтажу и операторскому мастерству.</p></div></div>
+                <div class="folder"><div class="folder__tab">03</div><div class="folder__content"><h3 class="folder__title">Оборудование</h3><p class="folder__text">Съемка в 4K, профессиональный звук, стабилизация и свет для идеальной картинки.</p></div></div>
+                <div class="folder"><div class="folder__tab">04</div><div class="folder__content"><h3 class="folder__title">Проекты</h3><p class="folder__text">Свадебные фильмы, коммерческие ролики, Love Story и документальные зарисовки.</p></div></div>
+                <div class="folder"><div class="folder__tab">05</div><div class="folder__content"><h3 class="folder__title">Отзывы</h3><p class="folder__text">Более 50 положительных отзывов и рекомендаций от благодарных пар и компаний.</p></div></div>
+                <div class="folder"><div class="folder__tab">06</div><div class="folder__content"><h3 class="folder__title">Подход</h3><p class="folder__text">Индивидуальный сценарий, помощь в подготовке и полное сопровождение на площадке.</p></div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- СТРАНИЦА 3 -->
+    <section class="page-section skills-section" id="skills">
+        <div class="wave-divider" style="position: absolute; top: -1px; left: 0; width: 100%; overflow: hidden; line-height: 0; z-index: 2;">
+            <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none" style="display: block; width: calc(100% + 1.3px); height: 80px; transform: rotate(180deg);">
+                <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" fill="#000"></path>
+            </svg>
+        </div>
+        <video class="skills-bg-video" autoplay muted loop playsinline>
+            <source src="фон.mp4" type="video/mp4">
+            <source src="bg.mp4" type="video/mp4">
+        </video>
+        <div class="skills-bg-overlay" aria-hidden="true"></div>
+        <div class="skills-container">
+            <header class="skills-header">
+                <p class="skills-label">Инструменты и мастерство</p>
+                <h2 class="skills-title"><span class="skills-word">Технологии,</span> <span class="skills-word skills-word--accent">которыми я владею</span></h2>
+                <p class="skills-subtitle">Шесть снимков из моего рабочего комплекта</p>
+            </header>
+            <div class="polaroid-stage" id="polaroidStage">
+                <div class="polaroid-deck-wrap">
+                    <div class="polaroid-deck" id="polaroidDeck" tabindex="0" aria-label="Карточки технологий, листайте стрелками">
+                        <!-- Тексты можно менять в data-title / data-text / data-tags (теги через |) -->
+                        <article class="skill-polaroid" data-title="After Effects" data-text="Анимированные титры, плавные переходы и лёгкие эффекты, которые добавляют фильму кино-настроение и не отвлекают от героев." data-tags="Титры|Переходы|Эффекты"><span class="skill-polaroid__tape" style="background: rgba(255,85,85,.5)"></span><div class="skill-polaroid__frame"><img src="brush.jpg" alt="Кисть" draggable="false"></div><span class="skill-polaroid__index">01</span><p class="skill-polaroid__caption">After Effects</p></article>
+                        <article class="skill-polaroid" data-title="Premiere Pro" data-text="Монтирую на таймлайне: ритм под музыку, чистый звук, аккуратные склейки. Маркеры помогают не потерять ни одного важного момента." data-tags="Монтаж|Звук|Ритм"><span class="skill-polaroid__tape" style="background: rgba(255,255,255,.35)"></span><div class="skill-polaroid__frame"><img src="bookmark.jpg" alt="Закладка" draggable="false"></div><span class="skill-polaroid__index">02</span><p class="skill-polaroid__caption">Premiere Pro</p></article>
+                        <article class="skill-polaroid" data-title="DaVinci Resolve" data-text="Цветокоррекция и грейдинг: выравниваю цвет между камерами и задаю картинке настроение — от тёплой свадьбы до холодной рекламы." data-tags="Цвет|Грейдинг|LUT"><span class="skill-polaroid__tape" style="background: rgba(255,85,85,.5)"></span><div class="skill-polaroid__frame"><img src="dropper.jpg" alt="Пипетка" draggable="false"></div><span class="skill-polaroid__index">03</span><p class="skill-polaroid__caption">DaVinci Resolve</p></article>
+                        <article class="skill-polaroid" data-title="Photoshop" data-text="Делаю обложки роликов, превью для соцсетей и ретушь кадров, чтобы оформление выглядело так же аккуратно, как само видео." data-tags="Обложки|Превью|Ретушь"><span class="skill-polaroid__tape" style="background: rgba(255,255,255,.35)"></span><div class="skill-polaroid__frame"><img src="ps.jpg" alt="Photoshop" draggable="false"></div><span class="skill-polaroid__index">04</span><p class="skill-polaroid__caption">Photoshop</p></article>
+                        <article class="skill-polaroid" data-title="Illustrator" data-text="Рисую логотипы, значки и графику для титров, чтобы оформление совпадало с вашим стилем." data-tags="Логотипы|Титры|Вектор"><span class="skill-polaroid__tape" style="background: rgba(255,85,85,.5)"></span><div class="skill-polaroid__frame"><img src="ai.jpg" alt="Illustrator" draggable="false"></div><span class="skill-polaroid__index">05</span><p class="skill-polaroid__caption">Illustrator</p></article>
+                        <article class="skill-polaroid" data-title="Сценарий и план" data-text="Планирую съёмку заранее: сценарий, раскадровка, список кадров и тайминг дня. На площадке всё идёт по плану." data-tags="Сценарий|Раскадровка|Тайминг"><span class="skill-polaroid__tape" style="background: rgba(255,255,255,.35)"></span><div class="skill-polaroid__frame"><img src="notebook.jpg" alt="Блокнот" draggable="false"></div><span class="skill-polaroid__index">06</span><p class="skill-polaroid__caption">Сценарий</p></article>
+                    </div>
+                </div>
+                <div class="skill-detail" id="skillDetail" aria-live="polite">
+                    <div class="skill-detail__meta"><span class="skill-detail__num"></span><span class="skill-detail__count"></span></div>
+                    <h3 class="skill-detail__title"></h3>
+                    <p class="skill-detail__text"></p>
+                    <ul class="skill-detail__tags"></ul>
+                    <div class="skill-detail__controls">
+                        <button type="button" class="polaroid-btn" id="skillPrev" aria-label="Назад">←</button>
+                        <button type="button" class="polaroid-btn polaroid-btn--play" id="skillPlay" aria-label="Автопоказ"></button>
+                        <button type="button" class="polaroid-btn" id="skillNext" aria-label="Дальше">→</button>
+                    </div>
+                    <div class="polaroid-progress"><span id="skillProgress"></span></div>
+                </div>
+            </div>
+            <div class="skills-strip" id="skillsStrip"></div>
+        </div>
+    </section>
+
+<!-- =========================================
+     СТРАНИЦА 4: РАБОТЫ — КИНОТЕАТР
+     ========================================= -->
+<section class="page-section cinema-section" id="works">
+
+    <!-- Луч проектора -->
+    <div class="cinema-projector" aria-hidden="true">
+        <div class="projector-beam"></div>
+        <div class="projector-dust"></div>
+    </div>
+
+    <div class="cinema-container">
+
+        <!-- Шапка -->
+        <header class="cinema-header">
+            <p class="cinema-label">✦ АФИША • СЕАНСЫ ✦</p>
+            <h2 class="cinema-title">Мои <span>работы</span></h2>
+            <p class="cinema-subtitle">Выберите билет — начнём сеанс</p>
+        </header>
+
+        <!-- Экран -->
+        <div class="cinema-screen" id="cinemaScreen">
+            <div class="screen-top-bar">
+                <span class="screen-live">
+                    <span class="screen-live-dot"></span> LIVE
+                </span>
+                <span class="screen-projector-text">PROJECTION 4K</span>
+                <span class="screen-time" id="screenTime">00:00:00:00</span>
+            </div>
+
+            <div class="screen-display">
+                <img src="work1.jpg" alt="Свадебный фильм" class="screen-image" id="screenImage">
+                <div class="screen-grain" aria-hidden="true"></div>
+                <div class="screen-vignette" aria-hidden="true"></div>
+
+                <div class="screen-play-overlay" id="screenPlayOverlay">
+                    <button class="screen-play-btn" id="screenPlayBtn" aria-label="Смотреть трейлер">
+                        <svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"></polygon></svg>
+                    </button>
+                    <span class="screen-play-label">Смотреть трейлер</span>
+                </div>
+
+                <!-- Титры поверх экрана -->
+                <div class="screen-credits" id="screenCredits">
+                    <p class="credits-line" id="creditsDirector">режиссёр: Марина Тарасевич</p>
+                    <p class="credits-line" id="creditsTitle">Анна & Дмитрий</p>
+                </div>
+            </div>
+
+            <div class="screen-info-bar">
+                <div class="screen-info-left">
+                    <span class="screen-genre-tag" id="screenGenre">Свадебный фильм</span>
+                    <h3 class="screen-movie-title" id="screenTitle">Анна & Дмитрий</h3>
+                </div>
+                <div class="screen-info-right">
+                    <span class="screen-year" id="screenYear">2024</span>
+                    <span class="screen-duration" id="screenDuration">12:34</span>
+                    <span class="screen-rating" id="screenRating">★★★★★</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ряд кресел -->
+        <div class="cinema-seats" aria-hidden="true">
+            <div class="seats-row">
+                <span class="seat"></span><span class="seat"></span><span class="seat"></span>
+                <span class="seat"></span><span class="seat"></span><span class="seat"></span>
+                <span class="seat"></span><span class="seat"></span><span class="seat"></span>
+                <span class="seat"></span><span class="seat"></span><span class="seat"></span>
+            </div>
+        </div>
+
+        <!-- Билеты -->
+        <div class="tickets-section">
+            <p class="tickets-heading">СЕАНСЫ НА СЕГОДНЯ</p>
+            <div class="tickets-row" id="ticketsRow">
+
+                <button class="ticket is-active" data-index="0">
+                    <div class="ticket__header">
+                        <span class="ticket__num">01</span>
+                        <span class="ticket__hall">ЗАЛ 1</span>
+                    </div>
+                    <div class="ticket__img-wrap">
+                        <img src="раб1.jpg" alt="Свадьба" class="ticket__img">
+                        <span class="ticket__rec">●</span>
+                    </div>
+                    <div class="ticket__body">
+                        <p class="ticket__title">Анна & Дмитрий</p>
+                        <p class="ticket__genre">Свадебный фильм</p>
+                        <p class="ticket__meta">2024 • 12:34</p>
+                    </div>
+                    <div class="ticket__perf"></div>
+                    <div class="ticket__barcode"></div>
+                </button>
+
+                <button class="ticket" data-index="1">
+                    <div class="ticket__header">
+                        <span class="ticket__num">02</span>
+                        <span class="ticket__hall">ЗАЛ 2</span>
+                    </div>
+                    <div class="ticket__img-wrap">
+                        <img src="раб2.jpg" alt="Love Story" class="ticket__img">
+                        <span class="ticket__rec">●</span>
+                    </div>
+                    <div class="ticket__body">
+                        <p class="ticket__title">Настя & Кирилл</p>
+                        <p class="ticket__genre">Love Story</p>
+                        <p class="ticket__meta">2024 • 6:21</p>
+                    </div>
+                    <div class="ticket__perf"></div>
+                    <div class="ticket__barcode"></div>
+                </button>
+
+                <button class="ticket" data-index="2">
+                    <div class="ticket__header">
+                        <span class="ticket__num">03</span>
+                        <span class="ticket__hall">ЗАЛ 3</span>
+                    </div>
+                    <div class="ticket__img-wrap">
+                        <img src="раб3.jpg" alt="Коммерческий ролик" class="ticket__img">
+                        <span class="ticket__rec">●</span>
+                    </div>
+                    <div class="ticket__body">
+                        <p class="ticket__title">Кофейня «Утро»</p>
+                        <p class="ticket__genre">Рекламный ролик</p>
+                        <p class="ticket__meta">2023 • 1:45</p>
+                    </div>
+                    <div class="ticket__perf"></div>
+                    <div class="ticket__barcode"></div>
+                </button>
+
+                <button class="ticket" data-index="3">
+                    <div class="ticket__header">
+                        <span class="ticket__num">04</span>
+                        <span class="ticket__hall">ЗАЛ 4</span>
+                    </div>
+                    <div class="ticket__img-wrap">
+                        <img src="раб4.jpg" alt="Документальный" class="ticket__img">
+                        <span class="ticket__rec">●</span>
+                    </div>
+                    <div class="ticket__body">
+                        <p class="ticket__title">Городские легенды</p>
+                        <p class="ticket__genre">Документальный</p>
+                        <p class="ticket__meta">2023 • 24:10</p>
+                    </div>
+                    <div class="ticket__perf"></div>
+                    <div class="ticket__barcode"></div>
+                </button>
+
+                <button class="ticket" data-index="4">
+                    <div class="ticket__header">
+                        <span class="ticket__num">05</span>
+                        <span class="ticket__hall">ЗАЛ 5</span>
+                    </div>
+                    <div class="ticket__img-wrap">
+                        <img src="раб5.jpg" alt="Крещение" class="ticket__img">
+                        <span class="ticket__rec">●</span>
+                    </div>
+                    <div class="ticket__body">
+                        <p class="ticket__title">Семья Волковых</p>
+                        <p class="ticket__genre">Крещение</p>
+                        <p class="ticket__meta">2024 • 8:15</p>
+                    </div>
+                    <div class="ticket__perf"></div>
+                    <div class="ticket__barcode"></div>
+                </button>
+
+                <button class="ticket" data-index="5">
+                    <div class="ticket__header">
+                        <span class="ticket__num">06</span>
+                        <span class="ticket__hall">ЗАЛ 6</span>
+                    </div>
+                    <div class="ticket__img-wrap">
+                        <img src="раб6.jpg" alt="День рождения" class="ticket__img">
+                        <span class="ticket__rec">●</span>
+                    </div>
+                    <div class="ticket__body">
+                        <p class="ticket__title">Юбилей Елены</p>
+                        <p class="ticket__genre">День рождения</p>
+                        <p class="ticket__meta">2023 • 5:40</p>
+                    </div>
+                    <div class="ticket__perf"></div>
+                    <div class="ticket__barcode"></div>
+                </button>
+
+            </div>
+        </div>
+
+        <!-- Управление -->
+        <div class="cinema-controls">
+            <button type="button" class="cinema-btn" id="cinemaPrev" aria-label="Предыдущий сеанс">←</button>
+            <button type="button" class="cinema-btn cinema-btn--play" id="cinemaAutoPlay" aria-label="Автопоказ">
+                <svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"></polygon></svg>
+            </button>
+            <button type="button" class="cinema-btn" id="cinemaNext" aria-label="Следующий сеанс">→</button>
+            <div class="cinema-progress">
+                <span class="cinema-progress-fill" id="cinemaProgressFill"></span>
+            </div>
+            <span class="cinema-counter" id="cinemaCounter">01 / 06</span>
+        </div>
+
+    </div>
+
+    <!-- Декоративные колонны -->
+    <div class="cinema-pillar cinema-pillar--left" aria-hidden="true"></div>
+    <div class="cinema-pillar cinema-pillar--right" aria-hidden="true"></div>
+
+</section>
+
+<!-- СТРАНИЦА 5: ОТЗЫВЫ (тексты — примеры, замените на настоящие) -->
+<section class="page-section reviews-section" id="reviews">
+    <div class="reviews-container">
+        <header class="reviews-header">
+            <h2 class="reviews-title">Что говорят <span>клиенты</span></h2>
+            <p class="reviews-subtitle">Слова тех, чьи истории я снимала</p>
+        </header>
+        <div class="reviews-stage" id="reviewsStage">
+            <div>
+                <div class="review-card-wrap">
+                    <article class="review"><p class="review__stars">★★★★★</p><p class="review__text">Марина сняла наш день так, что мы пересматриваем фильм и снова плачем. На свадьбе её почти не было заметно, а в кадре есть каждый важный момент.</p><div class="review__author"><span class="review__avatar">А</span><div><p class="review__name">Анна и Дмитрий</p><p class="review__project">Свадебный фильм, 2024</p></div></div></article>
+                    <article class="review"><p class="review__stars">★★★★★</p><p class="review__text">Любви к камере у нас не было, но Марина подсказывала, куда смотреть и как двигаться, и мы забыли, что нас снимают. Получилось тепло и живо.</p><div class="review__author"><span class="review__avatar">Н</span><div><p class="review__name">Настя и Кирилл</p><p class="review__project">Love Story, 2024</p></div></div></article>
+                    <article class="review"><p class="review__stars">★★★★★</p><p class="review__text">Нужен был ролик к открытию кофейни. Марина предложила сценарий, отсняла за один день и сдала монтаж в срок. Гости спрашивали, кто делал видео.</p><div class="review__author"><span class="review__avatar">К</span><div><p class="review__name">Кофейня «Утро»</p><p class="review__project">Рекламный ролик, 2023</p></div></div></article>
+                    <article class="review"><p class="review__stars">★★★★★</p><p class="review__text">Крещение сына — день, который хочется сохранить. Спасибо за бережную съёмку и за то, что вы не мешали ни нам, ни гостям.</p><div class="review__author"><span class="review__avatar">В</span><div><p class="review__name">Семья Волковых</p><p class="review__project">Крещение, 2024</p></div></div></article>
+                </div>
+                <div class="review-controls">
+                    <button type="button" class="polaroid-btn" id="reviewPrev" aria-label="Предыдущий отзыв">←</button>
+                    <button type="button" class="polaroid-btn" id="reviewNext" aria-label="Следующий отзыв">→</button>
+                    <span class="cinema-counter" id="reviewCounter">01 / 04</span>
+                </div>
+            </div>
+            <div class="review-picks" id="reviewPicks"></div>
+        </div>
+        <div class="reviews-cta">
+            <p>Снимались со мной? Поделитесь впечатлением — это займёт минуту.</p>
+            <a href="#reviewForm" class="btn btn-primary">Оставить отзыв <span>↓</span></a>
+        </div>
+
+        <form class="fb-form" id="reviewForm" autocomplete="off">
+            <h3 class="fb-form__title">Оставить <span>отзыв</span></h3>
+            <p class="fb-form__lead">Расскажите, как всё прошло. Отзыв придёт Марине, а у вас он сразу появится в карусели выше.</p>
+            <div class="fb-row">
+                <label class="fb-field"><span>Ваше имя *</span><input type="text" name="name" required maxlength="60" autocomplete="name" placeholder="Анна"></label>
+                <label class="fb-field"><span>Какая съёмка</span><input type="text" name="project" maxlength="60" placeholder="Например: Love Story, 2025"></label>
+            </div>
+            <div class="fb-field">
+                <span>Оценка</span>
+                <div class="star-input" role="radiogroup" aria-label="Оценка от 1 до 5">
+                    <input type="radio" name="stars" value="5" id="st5" checked><label for="st5" title="5">★</label>
+                    <input type="radio" name="stars" value="4" id="st4"><label for="st4" title="4">★</label>
+                    <input type="radio" name="stars" value="3" id="st3"><label for="st3" title="3">★</label>
+                    <input type="radio" name="stars" value="2" id="st2"><label for="st2" title="2">★</label>
+                    <input type="radio" name="stars" value="1" id="st1"><label for="st1" title="1">★</label>
+                </div>
+            </div>
+            <label class="fb-field"><span>Ваш отзыв *</span><textarea name="text" required minlength="10" maxlength="600" rows="4" placeholder="Что понравилось больше всего?"></textarea></label>
+            <input class="fb-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <button type="submit" class="btn btn-primary">Отправить отзыв <span>→</span></button>
+            <p class="fb-status" role="status" aria-live="polite"></p>
+        </form>
+    </div>
+</section>
+
+<!-- СТРАНИЦА 6: КОНТАКТЫ (футер). Телефон и почту замените на свои -->
+<footer class="page-section contacts-section" id="contacts">
+    <div class="contacts-main">
+        <figure class="contacts-photo"><img src="кадр.jpg" alt="Марина Тарасевич"><figcaption>до встречи в кадре!</figcaption></figure>
+        <div class="contacts-content">
+            <h2 class="contacts-title">Снимем <span>вашу историю?</span></h2>
+            <p class="contacts-text">Напишите мне в Telegram: обсудим дату, формат и задумку съёмки.</p>
+            <ul class="credits-list" id="creditsList">
+                <li class="credit-line" style="--i:0"><span>Рилсмейкер</span><i></i><b>Марина Тарасевич</b></li>
+                <li class="credit-line" style="--i:1"><span>Telegram</span><i></i><a href="https://t.me/@trawmw" data-tg data-tg-handle>@trawmw</a></li>
+                <li class="credit-line" style="--i:2"><span>Телефон</span><i></i><a href="tel:+375295340061">+375295340061</a></li>
+                <li class="credit-line" style="--i:3"><span>Почта</span><i></i><a href="mailto:trawmw@gmail.com">trawmw@gmail.com</a></li>
+            </ul>
+            <a href="https://t.me/@trawmw" data-tg class="btn btn-primary">Написать в Telegram <span>→</span></a>
+        </div>
+    </div>
+    <form class="fb-form" id="contactForm" autocomplete="on">
+        <h3 class="fb-form__title">Обратная <span>связь</span></h3>
+        <p class="fb-form__lead">Не любите мессенджеры? Оставьте сообщение, и я отвечу на почту.</p>
+        <div class="fb-row">
+            <label class="fb-field"><span>Ваше имя *</span><input type="text" name="name" required maxlength="60" autocomplete="name"></label>
+            <label class="fb-field"><span>Email *</span><input type="email" name="email" required maxlength="100" autocomplete="email"></label>
+        </div>
+        <label class="fb-field"><span>Сообщение *</span><textarea name="message" required minlength="5" maxlength="1500" rows="5" placeholder="Дата, формат съёмки, пожелания…"></textarea></label>
+        <input class="fb-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button type="submit" class="btn btn-primary">Отправить <span>→</span></button>
+        <p class="fb-status" role="status" aria-live="polite"></p>
+    </form>
+    <div class="contacts-bar"><span>© <span id="year">2026</span> Марина Тарасевич, видеограф</span><a href="#home">Наверх ↑</a></div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
